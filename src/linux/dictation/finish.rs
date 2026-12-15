@@ -169,7 +169,12 @@ fn queue_clip(
     }
     let recording = crate::history::Recording::keep(&samples);
     let job = OutputJob::Dictation(Box::new(Job {
-        transcript: engine.finish(stream, pause_chunks, samples)?,
+        // Salvaged audio from interrupted captures is copy-only and stays local.
+        transcript: if !job.salvaged && crate::labs::openai_dictation() {
+            super::TranscriptJob::OpenAi(samples)
+        } else {
+            super::TranscriptJob::Local(engine.finish(stream, pause_chunks, samples)?)
+        },
         context: job.context,
         audio_ms,
         language,

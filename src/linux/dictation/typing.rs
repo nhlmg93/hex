@@ -34,6 +34,7 @@ pub(super) fn begin(
 ) {
     if typing.is_some()
         || !wayland
+        || crate::labs::openai_dictation()
         || !crate::labs::live_typing()
         || !due(capture.is_recording(), capture.is_intentional(), toggle)
     {

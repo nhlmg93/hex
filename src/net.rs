@@ -15,6 +15,8 @@
 
 mod download;
 mod families;
+#[cfg(target_os = "linux")]
+pub(crate) mod openai;
 mod proxy;
 #[cfg(target_os = "windows")]
 mod tls12;

@@ -295,6 +295,9 @@ pub enum Source {
     /// with the final tail chunk at release.
     Chunked,
     Offline,
+    /// A complete clip transcribed by the opt-in OpenAI service.
+    #[cfg(target_os = "linux")]
+    Cloud,
     /// The stream could not be used; the reason is logged with the result.
     Fallback(String),
 }
@@ -305,6 +308,8 @@ impl Source {
             Self::Stream => "stream",
             Self::Chunked => "chunked",
             Self::Offline => "offline",
+            #[cfg(target_os = "linux")]
+            Self::Cloud => "cloud",
             Self::Fallback(_) => "fallback",
         }
     }

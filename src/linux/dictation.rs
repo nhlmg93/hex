@@ -52,8 +52,34 @@ pub(crate) use output::DictationOutput;
 use shortcuts::{reregister, shortcuts};
 use typing::CaptureTyping;
 
+// Run network I/O only on the ordered output worker, after the queue
+// accepts the clip. Never stall the shared local model or upload rejected jobs.
+enum TranscriptJob {
+    Local(PendingTranscript),
+    OpenAi(Vec<f32>),
+}
+
+impl TranscriptJob {
+    fn wait(self) -> Result<crate::transcription::engine::Transcribed, String> {
+        match self {
+            Self::Local(pending) => pending.wait(),
+            Self::OpenAi(samples) => {
+                let started = Instant::now();
+                let text = crate::net::openai::transcribe(&samples)?;
+                Ok(crate::transcription::engine::Transcribed {
+                    text: text.trim().to_owned(),
+                    model: None,
+                    language: None,
+                    source: crate::transcription::engine::Source::Cloud,
+                    finish_ms: started.elapsed().as_millis() as u64,
+                })
+            }
+        }
+    }
+}
+
 struct Job {
-    transcript: PendingTranscript,
+    transcript: TranscriptJob,
     context: crate::linux::context::PendingContext,
     audio_ms: u64,
     /// The language the model was asked for at submission.

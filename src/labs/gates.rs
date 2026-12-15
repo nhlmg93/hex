@@ -4,6 +4,12 @@
 
 use super::*;
 
+/// Experimental, process-only opt-in: no saved setting or UI switch.
+#[cfg(target_os = "linux")]
+pub fn openai_dictation() -> bool {
+    std::env::var("HEX_LABS_OPENAI_DICTATION").is_ok_and(|value| value == "1")
+}
+
 /// Live text: provisional words beside the HUD (read as each dictation starts).
 pub fn live_text() -> bool {
     feature_on(Feature::LiveText)
